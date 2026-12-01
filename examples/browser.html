@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- npm run build && npx serve . , then open /examples/browser.html. No bundler needed.
+     On a page of your own, import from a CDN instead:
+     https://cdn.jsdelivr.net/npm/pdf-to-docx-browser/dist/index.js -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PDF to DOCX</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    pre { overflow: auto; background: #8881; padding: 1rem; }
+  </style>
+  <h1>PDF to DOCX</h1>
+  <p><label>PDF file: <input id="file" type="file" accept="application/pdf" /></label></p>
+  <p><label>Password, if any: <input id="password" type="password" /></label></p>
+  <p id="status" role="status"></p>
+  <p><a id="download" hidden>Download .docx</a></p>
+  <pre id="report" hidden></pre>
+  <script type="module">
+    import { DOCX_MIME_TYPE, PdfToDocxError, pdfToDocx } from "../dist/index.js";
+
+    const $ = (id) => document.getElementById(id);
+    let url = "";
+
+    $("file").addEventListener("change", async () => {
+      const [file] = $("file").files;
+      if (!file) return;
+      URL.revokeObjectURL(url);
+      $("download").hidden = $("report").hidden = true;
+      try {
+        const { docx, report } = await pdfToDocx(file, {
+          password: $("password").value,
+          title: file.name.replace(/\.pdf$/i, ""),
+          onProgress: (done, total) => {
+            $("status").textContent = `Page ${done} of ${total}`;
+            return new Promise((resolve) => setTimeout(resolve)); // lets the page repaint
+          },
+        });
+        url = URL.createObjectURL(new Blob([docx], { type: DOCX_MIME_TYPE }));
+        $("download").href = url;
+        $("download").download = `${file.name.replace(/\.pdf$/i, "")}.docx`;
+        $("download").hidden = $("report").hidden = false;
+        $("report").textContent = JSON.stringify(report, null, 2);
+        $("status").textContent = `Done: ${docx.length} bytes`;
+      } catch (error) {
+        if (!(error instanceof PdfToDocxError)) throw error;
+        $("status").textContent = `${error.message} (${error.code})`;
+      }
+    });
+  </script>
+</html>

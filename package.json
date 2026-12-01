@@ -1,0 +1,73 @@
+{
+  "name": "pdf-to-docx-browser",
+  "version": "0.1.0",
+  "description": "Convert PDF to DOCX (Word) in the browser or Node: pure JavaScript, zero dependencies, no server. Paragraphs, headings, lists, tables, pictures, links.",
+  "keywords": [
+    "pdf-to-docx",
+    "pdf to docx",
+    "pdf-to-word",
+    "pdf to word",
+    "pdf2docx",
+    "pdf2word",
+    "pdf-converter",
+    "pdf-parser",
+    "pdf",
+    "docx",
+    "word",
+    "browser",
+    "client-side",
+    "zero-dependencies",
+    "typescript"
+  ],
+  "homepage": "https://belun.app/pdf/pdf-to-word-converter/",
+  "bugs": {
+    "url": "https://github.com/belun-app/pdf-to-docx-browser/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/belun-app/pdf-to-docx-browser.git"
+  },
+  "license": "MIT",
+  "author": "Dmitriy Semenkevich",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "check:package": "publint --strict && attw --pack . --profile esm-only",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build && npm run smoke && npm run check:package"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@biomejs/biome": "1.9.4",
+    "@types/node": "^22.19.0",
+    "pdf-lib": "1.17.1",
+    "publint": "0.3.25",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
