@@ -6,8 +6,9 @@ Security fixes are released for the latest published version only.
 
 ## Scope
 
-The converter is written for one user working on their own files in a browser tab. It makes no
-network requests, evaluates no code from the PDF and does not touch the DOM. It is not hardened
+The converter is written for one user working on their own files in a browser tab. It sends
+nothing over the network (it loads only its own on-demand modules), evaluates no code from the
+PDF and does not touch the DOM. It is not hardened
 for unbounded, untrusted input on a server: memory grows with the decompressed size of the
 document, and a crafted PDF can still take noticeable time. For files from other people (a
 server, a queue worker, a shared service), cap the input size first, run the conversion in a

@@ -49,6 +49,40 @@ async function uniformPages(count: number): Promise<Uint8Array> {
   return pdf.save();
 }
 
+/**
+ * Two pages of prose that runs on, 30 lines each, with a number left of every line that starts
+ * at 1 on each page (as a bill prints them).
+ */
+async function numberedPages(): Promise<Uint8Array> {
+  const prose =
+    "the agency shall publish the notice in the register and the committee shall review the rules that apply to every carrier and to every ticket agent that sells travel in the states and the territories within the period the secretary sets by rule after the hearing";
+  const openings = ["now", "and then"];
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const size = 11;
+  for (const [i, opening] of openings.entries()) {
+    // Each page a little narrower, so that no line comes back at one place on both pages.
+    const measure = 360 - 7 * i;
+    const lines: string[] = [];
+    let line = "";
+    for (const word of `${opening} ${Array(8).fill(prose).join(" ")}`.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(next, size) > measure) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    const page = pdf.addPage([595, 842]);
+    for (const [k, text] of lines.slice(0, 30).entries()) {
+      const y = 780 - 18 * k;
+      const label = String(k + 1);
+      page.drawText(text, { x: 120, y, size, font });
+      page.drawText(label, { x: 100 - font.widthOfTextAtSize(label, size), y, size, font });
+    }
+  }
+  return pdf.save();
+}
+
 /** One page whose content is a Flate stream of these bytes. */
 function flatePage(packed: Uint8Array): Uint8Array {
   const objects = [
@@ -129,6 +163,25 @@ describe("pdfToDocx", () => {
     expect(all).toContain("<Application>App</Application>");
     expect(all).toContain("Author");
     expect([...parts(inText.docx).values()].join("\n")).not.toContain("belun");
+  });
+
+  it("leaves the numbers beside the lines out, keeps the lines for Word to number, or keeps the numbers", async () => {
+    const bytes = await numberedPages();
+    const dropped = await pdfToDocx(bytes);
+    expect(dropped.report.lineNumbers).toMatchObject({ pages: [1, 2], kept: false, failed: [] });
+    expect(dropped.text.match(/\b\d+\b/g)).toBeNull();
+    expect(body(dropped.docx)).not.toContain("<w:lnNumType");
+
+    const kept = await pdfToDocx(bytes, { lines: "keep" });
+    expect(kept.report.lineNumbers).toMatchObject({ pages: [1, 2], kept: true });
+    expect(kept.text.match(/\b\d+\b/g)).toBeNull();
+    expect(body(kept.docx)).toMatch(/<w:lnNumType w:countBy="1"[^>]* w:restart="newPage"\/>/);
+
+    const text = await pdfToDocx(bytes, { lines: "text" });
+    expect(text.report.lineNumbers).toBeNull();
+    // Every number taken out by default is in the text.
+    const printed = text.text.match(/\b\d+\b/g) ?? [];
+    expect(printed.length).toBe(dropped.report.lineNumbers?.labels);
   });
 
   it("puts recognised text in place of a scan", async () => {

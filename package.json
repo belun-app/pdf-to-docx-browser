@@ -1,6 +1,6 @@
 {
   "name": "pdf-to-docx-browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Convert PDF to DOCX (Word) in the browser or Node: pure JavaScript, zero dependencies, no server. Paragraphs, headings, lists, tables, pictures, links.",
   "keywords": [
     "pdf-to-docx",

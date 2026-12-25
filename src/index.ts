@@ -30,6 +30,14 @@ export interface PdfToDocxOptions {
   images?: boolean;
   /** Repeating headers and footers: real Word ones (default), body text, or dropped. */
   headersFooters?: "word" | "text" | "remove";
+  /**
+   * Numbers printed beside the lines (bills, court papers): left out, the text flowing as
+   * paragraphs (`"drop"`, default), or the lines kept as printed and numbered by Word (`"keep"`).
+   * `"keep"` holds only where Word's count is the PDF's; elsewhere the numbers are left out and
+   * `report.lineNumbers.kept` is false. `"text"` looks for none: every number stays in the text
+   * where it is printed, and `report.lineNumbers` is null.
+   */
+  lines?: "drop" | "keep" | "text";
   /** New Word page after every PDF page, only where the text stops short (default), or nowhere. */
   pageBreaks?: "auto" | "all" | "none";
   /** Join words split by a hyphen at the end of a line (default true). */
@@ -124,6 +132,7 @@ export async function pdfToDocx(
     mode: options.mode,
     images: options.images,
     running: options.headersFooters,
+    lines: options.lines,
     pageBreaks: options.pageBreaks,
     dehyphenate: options.dehyphenate,
     ocr: options.ocr && new Map(options.ocr),
