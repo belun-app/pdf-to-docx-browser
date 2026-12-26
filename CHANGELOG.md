@@ -4,6 +4,63 @@ All notable changes to this package are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/) (before 1.0, minor versions may break the API).
 
+## [0.2.1] - 2026-12-26
+
+Repairs of 0.2.0's output, and less time and memory for the same output. These come out
+differently: tables in pages of columns; typewritten scans and code set in a fixed-pitch font;
+paragraphs cut by a proof's end mark, a bibliography label, a stack of scripts or a figure; a
+line whose last piece is a lone square (a form's "text … □"), now set at a right tab; some words
+divided at a line end; headings found from bookmark titles; and the fonts Word is given for
+Chinese, Japanese and Korean text. Other documents convert as with 0.2.0 (byte for byte on
+Node 22, where this was measured; Node 26 gives the same output as Node 22). The API does not
+change.
+
+### Fixed
+
+- A table in a page of columns keeps the width of the column it stands in. 0.2.0 fitted it to
+  the narrowest column of the page, so a table could come out far narrower than in the PDF and
+  Word set its cells one character to a line (0.2.0's Limits put this down to the PDF; the cause
+  was the converter). NIST FIPS 197: 60 → 51 Word pages; with this repair alone (50 pages) none
+  of its table cells is narrower than 12 pt, where 0.2.0 had 493. A table scaled down to its
+  column scales its cell margins, decimal tab stops and indents with it. A page whose table Word
+  would run across the next column is written column after column, the table at its own width.
+- Scanned typewritten pages are written at the size of their typewriter's pitch, so their lines
+  no longer wrap in Word. Code or typescript that a page break cuts goes on line by line, not
+  joined into one long line. Code of several lines set in TeX's typewriter font comes out 1.5–2
+  pt smaller than printed, since Courier New is wider than that font: its lines stay whole.
+- The last line of a proof with its end mark at the right edge stays in its paragraph, also
+  across a page break, and the mark keeps its place. Two-line bibliography entries with labels
+  such as "[8]" or "[BS94]" stay one paragraph. A line containing a stack of sub- and
+  superscripts no longer breaks its paragraph or turns into tabs.
+- A paragraph that a figure or a table with its caption cuts in two (at a page break, a column
+  break or in the middle of a page) is one paragraph again, with the figure after it.
+- A word divided at a line end whose second part the document never writes on its own is
+  joined when the document writes a whole word that runs on into it ("Commentarii Math-" /
+  "ematici" beside "mathematical"); it had kept its hyphen, read as a compound of two words.
+- Chinese, Japanese and Korean fonts are given to Word by the names Word knows them by
+  (MingLiU, PMingLiU, DFKai-SB, SimSun, SimHei, KaiTi, Microsoft YaHei and JhengHei, MS Mincho
+  and Gothic, Yu, Meiryo, BIZ UD, Batang, Gulim, Dotum, Malgun Gothic, Noto and Source Han CJK,
+  Kozuka, Adobe's Asian fonts), not split at the capitals ("Ming Li U"), so Word sets CJK text
+  in the PDF's typeface where the font is installed. Names spelled in GBK, Big5, Shift JIS or
+  EUC-KR are read too. CJK text is never given a Latin font as its East Asian face, and CJK
+  text of two CJK fonts in one line keeps each font. Paragraphs in Microsoft JhengHei,
+  Microsoft YaHei, Malgun Gothic, Yu Gothic or Meiryo are spaced for Word's own line height of
+  those fonts. A document set in Microsoft JhengHei can take more Word pages than with 0.2.0,
+  which Word set in a substitute face.
+- Bookmark titles are read in the PDF's own text encoding (PDFDocEncoding), so a heading whose
+  bookmark title holds typographic quotes or dashes is found in every browser and Node version,
+  and the output is the same on all of them (0.2.0 read such titles by the runtime's decoder).
+
+### Changed
+
+- Faster: documents with many ruled tables convert in less time (IRS Publication 596: 6% less
+  than with 0.2.0), and JPEG 2000 pictures decode about 8% faster; the output is unchanged.
+- Lower peak memory: the parsed file, pages, fonts and decoded pictures are let go before the
+  .docx is written, and the document XML is no longer copied whole when it is; the output is
+  unchanged. The largest document of the benchmark's wild set peaks at 1,211 MB instead of
+  1,349 MB, and the development set's sum of peaks is 1.5% lower. The formula reader empties its
+  caches when a conversion ends.
+
 ## [0.2.0] - 2026-12-25
 
 Much more of a PDF comes out as Word structure, and the default output changes with it: numbers

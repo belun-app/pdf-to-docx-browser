@@ -230,6 +230,13 @@ divided at line ends joined again), that are in the body, notes and picture desc
 numbering, and formula pieces, which become Word equations. The figure says nothing about
 appearance: look at the result before sending it on.
 
+The table was measured with 0.2.0. Version 0.2.1 was measured against 0.2.0 on 69 public
+documents on another laptop (Intel Core Ultra 7 255H, Node 22.17, five runs each): the total
+time is 0.2% lower, and the sum of the documents' peak memory is 1.5% lower with the package's
+bundle. IRS Publication 596,
+a document of many ruled tables, takes 6% less time than with 0.2.0 and still about 1.2 times as
+long as with the converter before the readers that 0.2.0 added.
+
 - **Scans have no text.** They go in as pictures and are listed in `report.scanned`. There is no
   OCR inside; run one and pass its text as `options.ocr`.
 - **Vector drawings are left out.** Charts and diagrams drawn with lines and curves are not
@@ -239,8 +246,8 @@ appearance: look at the result before sending it on.
   breaks off is written as far as it goes and counted in `report.partialImages`.
 - **Pages larger than Word's largest page** (22 inches a side, such as A0) are written at their
   size, and Word does not lay them out again.
-- **Large documents need a lot of memory:** over a gigabyte for the largest we have tried (up to
-  about 1.5 GB). In a browser, convert long documents in a worker.
+- **Large documents need a lot of memory:** over a gigabyte for the largest we have tried (about
+  1.2 GB; 1.35 to 1.46 GB with 0.2.0). In a browser, convert long documents in a worker.
 - **Some PDFs store their text as glyph numbers only.** Acrobat Distiller embeds MS Mincho and
   MS Gothic as fonts named like `MS-Mincho-90ms-RKSJ-H` whose codes are numbers of the font's
   glyphs, with no ToUnicode map, no `cmap` and no glyph names. Nothing in such a file says which
@@ -263,8 +270,17 @@ appearance: look at the result before sending it on.
 - Word's fonts can be wider than the PDF's (Arial or Times New Roman for a narrower font), so
   text in a narrow table cell can wrap where the PDF keeps it on one line. Tables set in very
   small type stay that small.
+- In a page of columns a table takes the width of its own column, but pictures and paragraphs
+  are fitted to the narrowest column of the page.
 - Headings set in the margin beside their paragraph are, in some layouts, read after the
   paragraph's first line.
+- Paragraphs: one cut at a page or column break whose second part opens with a capital stays in
+  two, and so does one cut by a box without a caption or by a caption that does not end in a
+  stop; text wrapped beside a picture is not joined around it. In mathematics papers a paragraph
+  can still break at a line cut by integral limits or a subscript row set apart. A word divided
+  at a line end is joined by the document's own words; where the document writes neither the
+  whole word nor its second part anywhere else, a short second part in lower case loses the
+  hyphen (`high-` / `level` → `highlevel`).
 - Line numbers: numbered code listings, tables numbered every fifth row and the line numbers of
   poetry are not told apart from them, so their numbers can be left out; use `lines: "text"` to
   keep every number in the text, and see `report.lineNumbers`. With `lines: "keep"` Word numbers
@@ -272,8 +288,11 @@ appearance: look at the result before sending it on.
   unnumbered, Word's count runs ahead of the printed one; pleading paper is numbered from 1
   where the paper prints its own start. Line numbers that Word set above the baseline of
   double-spaced text can stay in the text.
-- Prose set in a monospaced font is kept line by line, as code is. Scanned typewritten pages can
-  come out in too large a type for their lines.
+- Prose set in a monospaced font is kept line by line, as code is. Code set in TeX's typewriter
+  font comes out 1.5–2 pt smaller, at the pitch of Courier New, which is wider. Scanned
+  typewritten pages are written at their typewriter's pitch but single-spaced whatever their
+  leading, so a double-spaced typescript comes out shorter, and words recognised in
+  proportional faces can still wrap a line.
 - Right-to-left text: Hebrew presentation forms are not mapped to letters, a Latin line inside a
   right-to-left paragraph can be chained in the wrong place, and a raised number of several
   digits can be read in the wrong order.
@@ -281,6 +300,10 @@ appearance: look at the result before sending it on.
   for typesetting, not a space, so a real gap of that size is joined (`第1条 総則` →
   `第1条総則`); a space that is drawn is always kept. Spacing is decided line by line. Korean
   keeps a space where Word's autospace put white between Hangul and a Latin letter or a digit.
+- Chinese, Japanese and Korean fonts are given to Word by the names Word knows them by; fonts
+  outside the converter's table of those names keep their own, and Word substitutes for them.
+  The document grid's line pitch is not written, so a Chinese or Japanese document of many
+  tables can take two to three times its PDF's pages in Word.
 - Text in fonts that write downward (vertical Japanese or Chinese) is laid out as horizontal
   lines, and a few of its glyphs that this places past the edge of the page are lost.
 - Text clip modes are not applied, and a clip path that is no rectangle clips by its bounding
